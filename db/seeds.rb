@@ -7,3 +7,18 @@
 #   ["Action", "Comedy", "Drama", "Horror"].each do |genre_name|
 #     MovieGenre.find_or_create_by!(name: genre_name)
 #   end
+
+require "json"
+
+path = Rails.root.join("db", "fruitList.json")
+fruits = JSON.parse(File.read(path))
+
+Fruit.delete_all
+
+fruits.each do |f|
+  Fruit.create!(
+    name: f["name"],
+    colors: f["colors"],
+    in_season: f["in_season"]
+  )
+end
