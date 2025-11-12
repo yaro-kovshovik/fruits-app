@@ -2,12 +2,12 @@
 service: fruits_app
 
 # Name of the container image (use your-user/app-name on external registries).
-image: fruits_app
+image: bylbanos/fruits_app
 
 # Deploy to these servers.
 servers:
   web:
-    - 192.168.0.1
+    - 128.199.0.202
   # job:
   #   hosts:
   #     - 192.168.0.1
@@ -26,24 +26,26 @@ servers:
 
 # Where you keep your container images.
 registry:
-  # Alternatives: hub.docker.com / registry.digitalocean.com / ghcr.io / ...
-  server: localhost:5555
-
   # Needed for authenticated registries.
-  # username: your-user
+  username: bylbanos
 
   # Always use an access token rather than real password when possible.
-  # password:
-  #   - KAMAL_REGISTRY_PASSWORD
+  password:
+    - KAMAL_REGISTRY_PASSWORD
 
 # Inject ENV variables into containers (secrets come from .kamal/secrets).
 env:
   secret:
     - RAILS_MASTER_KEY
+    - POSTGRES_PASSWORD
   clear:
     # Run the Solid Queue Supervisor inside the web server's Puma process to do jobs.
     # When you start using multiple servers, you should split out job processing to a dedicated machine.
     SOLID_QUEUE_IN_PUMA: true
+    DB_HOST: 128.199.0.202
+    DB_PORT: 5432
+    DB_NAME: fruits_app_production
+    DB_USER: fruits_app
 
     # Set number of processes dedicated to Solid Queue (default: 1)
     # JOB_CONCURRENCY: 3
@@ -96,25 +98,16 @@ builder:
 #   user: app
 
 # Use accessory services (secrets come from .kamal/secrets).
-# accessories:
-#   db:
-#     image: mysql:8.0
-#     host: 192.168.0.2
-#     # Change to 3306 to expose port to the world instead of just local network.
-#     port: "127.0.0.1:3306:3306"
-#     env:
-#       clear:
-#         MYSQL_ROOT_HOST: '%'
-#       secret:
-#         - MYSQL_ROOT_PASSWORD
-#     files:
-#       - config/mysql/production.cnf:/etc/mysql/my.cnf
-#       - db/production.sql:/docker-entrypoint-initdb.d/setup.sql
-#     directories:
-#       - data:/var/lib/mysql
-#   redis:
-#     image: valkey/valkey:8
-#     host: 192.168.0.2
-#     port: 6379
-#     directories:
-#       - data:/data
+accessories:
+  db:
+    image: postgres:16
+    host: 128.199.0.202
+    port: "0.0.0.0:5432:5432"
+    env:
+      clear:
+        POSTGRES_DB: fruits_app_production
+        POSTGRES_USER: fruits_app
+      secret:
+        - POSTGRES_PASSWORD
+    volumes:
+      - "fruits_app_db:/var/lib/postgresql/data"
