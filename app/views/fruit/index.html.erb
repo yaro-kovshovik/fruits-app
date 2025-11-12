@@ -1,0 +1,70 @@
+<!-- app/views/fruit/index.html.erb -->
+<h1>Fruit</h1>
+
+<form id="filters">
+  <label>
+    Color:
+    <input type="text" name="color" value="<%= params[:color].to_s %>">
+  </label>
+
+  <label>
+    In season:
+    <select name="in_season">
+      <option value="">Any</option>
+      <option value="true"  <%= 'selected' if params[:in_season] == 'true' %>>In season</option>
+      <option value="false" <%= 'selected' if params[:in_season] == 'false' %>>Out of season</option>
+    </select>
+  </label>
+
+  <label>
+    Name:
+    <input type="text" name="name" value="<%= params[:name].to_s %>">
+  </label>
+</form>
+
+<ul id="fruit-list">
+  <% if @fruits.any? %>
+    <% @fruits.each do |fruit| %>
+      <li>
+        <strong><%= fruit.name %></strong>
+        – <%= fruit.colors.join(", ") %>
+        – <%= fruit.in_season ? "In season" : "Out of season" %>
+      </li>
+    <% end %>
+  <% else %>
+    <li>No fruit found</li>
+  <% end %>
+</ul>
+
+<script>
+  const form = document.getElementById('filters');
+  const list = document.getElementById('fruit-list');
+
+  function renderFruits(fruits) {
+    if (!fruits?.length) {
+      return '<li>No fruit found</li>';
+    }
+    
+    return fruits.map(fruit => {
+      const { name, colors, in_season } = fruit;
+      return `<li><strong>${name}</strong> – ${colors.join(', ')} – ${in_season ? 'In season' : 'Out of season'}</li>`;
+    }).join('');
+  }
+
+  function updateList() {
+    const params = new URLSearchParams(new FormData(form));
+    const query = params.toString();
+
+    const newUrl = query ? `/fruit?${query}` : '/fruit';
+    history.replaceState(null, '', newUrl);
+
+    fetch(`/fruit.json?${query}`)
+      .then(res => res.json())
+      .then(data => {
+        list.innerHTML = renderFruits(data.value);
+      });
+  }
+
+  form.addEventListener('input', updateList);
+  form.addEventListener('change', updateList);
+</script>

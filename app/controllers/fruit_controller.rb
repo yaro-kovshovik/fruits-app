@@ -4,7 +4,7 @@ class FruitController < ApplicationController
     @fruits = Fruit.filtered(params)
 
     respond_to do |format|
-      # format.html - uncommend after adding views
+      format.html
       format.json do
         render json: {
           value: (@fruits.presence&.map(&:as_api_json))
