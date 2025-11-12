@@ -1,70 +1,98 @@
-<!-- app/views/fruit/index.html.erb -->
-<h1>Fruit</h1>
+<!DOCTYPE html>
+<html>
+  <head>
+    <title>Fruit</title>
+    <%= stylesheet_link_tag "fruit", media: "all" %>
+  </head>
+  <body>
+    <h1>Fruit</h1>
 
-<form id="filters">
-  <label>
-    Color:
-    <input type="text" name="color" value="<%= params[:color].to_s %>">
-  </label>
+    <form id="filters">
+      <label>
+        Color:
+        <input type="text" name="color" value="<%= params[:color].to_s %>">
+      </label>
 
-  <label>
-    In season:
-    <select name="in_season">
-      <option value="">Any</option>
-      <option value="true"  <%= 'selected' if params[:in_season] == 'true' %>>In season</option>
-      <option value="false" <%= 'selected' if params[:in_season] == 'false' %>>Out of season</option>
-    </select>
-  </label>
+      <label>
+        In season:
+        <select name="in_season">
+          <option value="">Any</option>
+          <option value="true"  <%= 'selected' if params[:in_season] == 'true' %>>In season</option>
+          <option value="false" <%= 'selected' if params[:in_season] == 'false' %>>Out of season</option>
+        </select>
+      </label>
 
-  <label>
-    Name:
-    <input type="text" name="name" value="<%= params[:name].to_s %>">
-  </label>
-</form>
+      <label>
+        Name:
+        <input type="text" name="name" value="<%= params[:name].to_s %>">
+      </label>
 
-<ul id="fruit-list">
-  <% if @fruits.any? %>
-    <% @fruits.each do |fruit| %>
-      <li>
-        <strong><%= fruit.name %></strong>
-        – <%= fruit.colors.join(", ") %>
-        – <%= fruit.in_season ? "In season" : "Out of season" %>
-      </li>
-    <% end %>
-  <% else %>
-    <li>No fruit found</li>
-  <% end %>
-</ul>
+      <button type="button" id="reset-filters">Reset Filters</button>
+    </form>
 
-<script>
-  const form = document.getElementById('filters');
-  const list = document.getElementById('fruit-list');
+    <ul id="fruit-list">
+      <% if @fruits.any? %>
+        <% @fruits.each do |fruit| %>
+          <li>
+            <div>
+              <strong><%= fruit.name %></strong><br>
+              <small><%= fruit.colors.join(", ") %></small>
+            </div>
+            <span class="tag <%= fruit.in_season ? 'in' : 'out' %>">
+              <%= fruit.in_season ? "In season" : "Out of season" %>
+            </span>
+          </li>
+        <% end %>
+      <% else %>
+        <li>No fruit found</li>
+      <% end %>
+    </ul>
 
-  function renderFruits(fruits) {
-    if (!fruits?.length) {
-      return '<li>No fruit found</li>';
-    }
-    
-    return fruits.map(fruit => {
-      const { name, colors, in_season } = fruit;
-      return `<li><strong>${name}</strong> – ${colors.join(', ')} – ${in_season ? 'In season' : 'Out of season'}</li>`;
-    }).join('');
-  }
+    <script>
+      const form = document.getElementById('filters');
+      const list = document.getElementById('fruit-list');
+      const resetBtn = document.getElementById('reset-filters');
 
-  function updateList() {
-    const params = new URLSearchParams(new FormData(form));
-    const query = params.toString();
+      function renderFruits(fruits) {
+        if (!fruits?.length) return '<li>No fruit found</li>';
 
-    const newUrl = query ? `/fruit?${query}` : '/fruit';
-    history.replaceState(null, '', newUrl);
+        return fruits.map(fruit => {
+          const { name, colors, in_season } = fruit;
+          return `
+            <li>
+              <div>
+                <strong>${name}</strong><br>
+                <small>${colors.join(', ')}</small>
+              </div>
+              <span class="tag ${in_season ? 'in' : 'out'}">
+                ${in_season ? 'In season' : 'Out of season'}
+              </span>
+            </li>`;
+        }).join('');
+      }
 
-    fetch(`/fruit.json?${query}`)
-      .then(res => res.json())
-      .then(data => {
-        list.innerHTML = renderFruits(data.value);
+      function updateList() {
+        const params = new URLSearchParams(new FormData(form));
+        const query = params.toString();
+
+        const newUrl = query ? `/fruit?${query}` : '/fruit';
+        history.replaceState(null, '', newUrl);
+
+        fetch(`/fruit.json?${query}`)
+          .then(res => res.json())
+          .then(data => {
+            list.innerHTML = renderFruits(data.value);
+          });
+      }
+
+      form.addEventListener('input', updateList);
+      form.addEventListener('change', updateList);
+
+      resetBtn.addEventListener('click', () => {
+        form.reset();
+        history.replaceState(null, '', '/fruit');
+        updateList();
       });
-  }
-
-  form.addEventListener('input', updateList);
-  form.addEventListener('change', updateList);
-</script>
+    </script>
+  </body>
+</html>
