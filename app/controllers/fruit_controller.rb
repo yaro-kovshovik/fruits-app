@@ -1,6 +1,7 @@
 # app/controllers/fruit_controller.rb
 class FruitController < ApplicationController
   def index
+    @colors = Fruit.pluck(:colors).flatten.uniq.sort
     @fruits = Fruit.filtered(params)
 
     respond_to do |format|

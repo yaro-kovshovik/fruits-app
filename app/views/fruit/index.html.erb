@@ -10,7 +10,14 @@
     <form id="filters">
       <label>
         Color:
-        <input type="text" name="color" value="<%= params[:color].to_s %>">
+        <select name="color">
+          <option value="">Any</option>
+          <% @colors.each do |color| %>
+            <option value="<%= color %>" <%= 'selected' if params[:color] == color %>>
+              <%= color.capitalize %>
+            </option>
+          <% end %>
+        </select>
       </label>
 
       <label>
